@@ -61,4 +61,13 @@ See the [coding conventions](docs/coding-conventions.md), [review dictionary](do
 
 ## Release
 
-Update the source, docs, tests and changelog together. Use a patch for fixes, a minor release for opt-in features and a major release for new requirements that can break existing checks. Run `npm version patch --no-git-tag-version` with the appropriate increment, then `npm run format:check`, `npm test` and `npm run test:packed`. Inspect the tarball before distribution. Publish the exact tested archive only after confirming the registry, scope and visibility.
+Use Conventional Commits and update the changelog with each change. Development, testing and packing leave the version unchanged.
+
+With explicit approval to publish, run `npm run release` from a clean checkout with full history and release tags. The first publication uses `0.0.1`. Later publications use the highest applicable change since the last release tag.
+
+- Use `fix:` or `perf:` for a patch.
+- Use `feat:` for a minor release.
+- Use `feat!:`, another type with `!`, or a `BREAKING CHANGE:` footer for a major release.
+- Documentation, tests and maintenance alone skip publication. Unclassified commit messages default to a patch.
+
+The command runs checks, tests the packed archive and publishes that archive to npm. After publication it commits any version change and creates a local `v<version>` tag. Push the release commit and tags together.

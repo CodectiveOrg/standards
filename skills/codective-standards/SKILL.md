@@ -11,4 +11,4 @@ Read the installed docs/coding-conventions.md. Put import groups and preset choi
 
 Run `npx cs doctor` and `npx cs check`. Distinguish existing source violations from setup errors. Review the diff before reporting results.
 
-For changes to shared rules, edit the package source, update the guide, add tests and run the package checks. Bump the version for each npm release. Keep client code, private settings and credentials out of the package. Publish only when explicitly authorized.
+For changes to shared rules, edit the package source, update the guide, add tests and run the package checks. Leave versioning to the release command. Keep client code, private settings and credentials out of the package. Publish only when explicitly authorized.

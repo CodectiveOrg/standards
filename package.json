@@ -1,6 +1,6 @@
 {
   "name": "@codective/standards",
-  "version": "1.0.1",
+  "version": "0.0.1",
   "description": "Shared TypeScript, React and CSS conventions with setup and migration commands.",
   "license": "UNLICENSED",
   "type": "module",
@@ -29,10 +29,11 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "npm run build && node --test src/tests/*.test.mts src/formatting/tests/*.test.mts src/utils/tests/*.test.mts",
+    "test": "npm run build && node --test src/tests/*.test.mts src/formatting/tests/*.test.mts src/utils/tests/*.test.mts integration/version.test.mjs",
     "format": "biome check --write .",
     "format:check": "biome check .",
     "prepack": "npm run build",
+    "release": "node version.mjs",
     "test:packed": "npm pack --silent && node --test integration/packed.test.mjs"
   },
   "dependencies": {

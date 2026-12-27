@@ -2,12 +2,4 @@
 
 ## Unreleased
 
-Setup uses npm to install and update `@codective/standards`.
-
-## 1.0.1
-
-Format generated project configurations during setup and normalize the original Biome template during migration.
-
-## 1.0.0
-
-Initial release with shared presets, source checks, staged checks, project setup, migration, diagnostics and the companion skill.
+The first release is planned as `0.0.1`. It includes the `cs` CLI, shared presets, formatting and lint checks, Git hooks, project setup, migration, diagnostics and the companion skill.
