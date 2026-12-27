@@ -32,9 +32,9 @@
     "test": "npm run build && node --test src/tests/*.test.mts src/formatting/tests/*.test.mts src/utils/tests/*.test.mts integration/version.test.mjs",
     "format": "biome check --write .",
     "format:check": "biome check .",
-    "prepack": "npm run build",
+    "prepack": "node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\" && npm run build",
     "release": "node version.mjs",
-    "test:packed": "npm pack --silent && node --test integration/packed.test.mjs"
+    "test:packed": "npm pack --loglevel=error && node --test integration/packed.test.mjs"
   },
   "dependencies": {
     "@biomejs/biome": "2.6.11",
