@@ -1,0 +1,13 @@
+{
+  "extends": ["./configs/biome/base.json"],
+  "files": {
+    "includes": [
+      "src/**",
+      "*.mjs",
+      "*.json",
+      "!package-lock.json",
+      "configs/**",
+      "integration/**"
+    ]
+  }
+}

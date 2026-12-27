@@ -1,0 +1,50 @@
+{
+  "name": "@codective/standards",
+  "version": "1.0.1",
+  "description": "Shared TypeScript, React and CSS conventions with setup and migration commands.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "cs": "./dist/cli.mjs"
+  },
+  "exports": {
+    ".": "./dist/config.mjs",
+    "./biome/*": "./configs/biome/*.json",
+    "./stylelint": "./stylelint.mjs",
+    "./tsconfig/*": "./configs/tsconfig/*",
+    "./package.json": "./package.json",
+    "./lint-staged": "./configs/staged.mjs"
+  },
+  "files": [
+    "configs",
+    "dist",
+    "docs",
+    "skills",
+    "stylelint.mjs",
+    "src/lint",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test src/tests/*.test.mts src/formatting/tests/*.test.mts src/utils/tests/*.test.mts",
+    "format": "biome check --write .",
+    "format:check": "biome check .",
+    "prepack": "npm run build",
+    "test:packed": "npm pack --silent && node --test integration/packed.test.mjs"
+  },
+  "dependencies": {
+    "@biomejs/biome": "2.6.11",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
+    "stylelint-order": "^9.0.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!node_modules",
+      "!.next",
+      "!dist",
+      "!build",
+      "!out",
+      "!coverage",
+      "!.agents",
+      "!next-env.d.ts",
+      "!**/package-lock.json",
+      "!**/vendor",
+      "!**/.cs",
+      "!**/*.md"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        "noUnusedImports": "error"
+      },
+      "style": {
+        "useBlockStatements": "error",
+        "useConsistentMemberAccessibility": {
+          "level": "error",
+          "options": {
+            "accessibility": "explicit"
+          }
+        },
+        "useConsistentTypeDefinitions": {
+          "level": "error",
+          "options": {
+            "style": "type"
+          }
+        }
+      }
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "sortBareImports": true,
+            "groups": [
+              {
+                "kind": "bare",
+                "source": ["**", "!:STYLE:", "!@/styles/**"]
+              },
+              ":BLANK_LINE:",
+              ["react", "react/**", "react-dom", "react-dom/**", "!:STYLE:"],
+              ":BLANK_LINE:",
+              ["next", "next/**", "!:STYLE:"],
+              ":BLANK_LINE:",
+              [":NODE:", ":PACKAGE_WITH_PROTOCOL:", ":PACKAGE:", "!:STYLE:"],
+              ":BLANK_LINE:",
+              [":ALIAS:", "!:STYLE:", "!@/styles/**"],
+              ":BLANK_LINE:",
+              ["**", "!:STYLE:", "!@/styles/**"],
+              ":BLANK_LINE:",
+              [":STYLE:", "@/styles/**"]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "expand": "auto"
+    }
+  }
+}

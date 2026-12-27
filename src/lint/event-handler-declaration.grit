@@ -1,0 +1,52 @@
+language js(typescript, jsx)
+
+pattern handler_reference($name) {
+  or {
+    JsIdentifierExpression(name=$name),
+    JsConditionalExpression(consequent=JsIdentifierExpression(name=$name)),
+    JsConditionalExpression(alternate=JsIdentifierExpression(name=$name))
+  }
+}
+
+pattern event_prop($event, $handler) {
+  JsxAttribute(name=$prop, initializer=JsxAttributeInitializerClause(value=JsxExpressionAttributeValue(expression=handler_reference($handler)))) where {
+    $prop <: r"^on([A-Z][a-zA-Z0-9]*)$"($event)
+  }
+}
+
+pattern local_function($name) {
+  or {
+    JsFunctionDeclaration(id=$name),
+    JsVariableDeclarator(id=$name, initializer=JsInitializerClause(expression=or {
+      JsArrowFunctionExpression(),
+      JsFunctionExpression()
+    }))
+  }
+}
+
+or {
+  $declaration where {
+    $declaration <: local_function($name),
+    or {
+      $name <: r"^handle[A-Z][a-zA-Z0-9]*$",
+      $declaration <: within $body where {
+        $body <: JsFunctionBody(),
+        $body <: contains event_prop($event, $name)
+      }
+    },
+    $declaration <: not JsVariableDeclarator(initializer=JsInitializerClause(expression=JsArrowFunctionExpression(return_type_annotation=TsReturnTypeAnnotation()))) where {
+      $declaration <: within and { JsVariableDeclaration(),
+      r"(?s)^const\b.*" }
+    },
+    register_diagnostic(span=$name, message="Declare the event handler as a const arrow function with an explicit return type.")
+  },
+  $attribute where {
+    $attribute <: event_prop($event, $handler),
+    $attribute <: within $body where {
+      $body <: JsFunctionBody(),
+      $body <: contains local_function($handler)
+    },
+    $handler <: not r`^handle(?:[A-Z][a-zA-Z0-9]*)?$event$`,
+    register_diagnostic(span=$handler, message="Name the event handler with handle, the target where applicable, and the event name.")
+  }
+}

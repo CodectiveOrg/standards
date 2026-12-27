@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codective Standards"
+  short_description: "Set up and maintain Codective's standards"
+  default_prompt: "Use $codective-standards to check this project's standards setup."

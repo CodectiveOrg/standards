@@ -1,0 +1,20 @@
+{
+  "extends": ["./base.json"],
+  "linter": {
+    "domains": {
+      "react": "recommended"
+    }
+  },
+  "plugins": [
+    {
+      "path": "../../src/lint/inline-event-handler.grit",
+      "resolutionKind": "config",
+      "includes": ["**/*.tsx", "**/*.jsx"]
+    },
+    {
+      "path": "../../src/lint/event-handler-declaration.grit",
+      "resolutionKind": "config",
+      "includes": ["**/*.tsx", "**/*.hook.ts"]
+    }
+  ]
+}

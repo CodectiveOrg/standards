@@ -1,0 +1,10 @@
+language js(typescript, jsx)
+
+JsxAttribute(name=$name, initializer=JsxAttributeInitializerClause(value=JsxExpressionAttributeValue(expression=$handler))) where {
+  $name <: r"^on[A-Z][a-zA-Z0-9]*$",
+  $handler <: or {
+    JsArrowFunctionExpression(),
+    JsFunctionExpression()
+  },
+  register_diagnostic(span=$handler, message="Define the event handler outside JSX and pass it by name.")
+}
