@@ -1,5 +1,9 @@
 # Codective Standards
 
+[![CI](https://github.com/CodectiveOrg/standards/actions/workflows/ci.yml/badge.svg)](https://github.com/CodectiveOrg/standards/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@codective/standards)](https://www.npmjs.com/package/@codective/standards)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/CodectiveOrg/standards/blob/main/LICENSE)
+
 Share Biome, Stylelint, TypeScript presets, formatting rules, Git hooks and agent guidance across npm projects. Use Node.js 24 or newer. Run commands from the target project's root unless a section says otherwise.
 
 ## Install from npm
@@ -61,13 +65,17 @@ See the [coding conventions](docs/coding-conventions.md), [review dictionary](do
 
 ## Release
 
-Use Conventional Commits and update the changelog with each change. Development, testing and packing leave the version unchanged.
+Use Conventional Commits. Development, testing and packing leave the version unchanged. CI runs formatting, unit tests and a clean installation test on pushes and pull requests.
 
-With explicit approval to publish, run `npm run release` from a clean checkout with full history and release tags. The first publication uses `0.0.1`. Later publications use the highest applicable change since the last release tag.
+With explicit approval to publish, open [Release](https://github.com/CodectiveOrg/standards/actions/workflows/release.yml), select `main`, check the publish box and run the workflow. The highest applicable change since the last release tag determines the version.
 
 - Use `fix:` or `perf:` for a patch.
 - Use `feat:` for a minor release.
 - Use `feat!:`, another type with `!`, or a `BREAKING CHANGE:` footer for a major release.
 - Documentation, tests and maintenance alone skip publication. Unclassified commit messages default to a patch.
 
-The command runs checks, tests the packed archive and publishes that archive to npm. After publication it commits any version change and creates a local `v<version>` tag. Push the release commit and tags together.
+The workflow generates release notes, tests the archive and publishes it using npm trusted publishing from the `npm` environment. It then pushes the version commit and tag and creates a GitHub release. If publication succeeds but the GitHub update fails, verify the published version before recovering the commit and tag.
+
+## License
+
+[MIT](https://github.com/CodectiveOrg/standards/blob/main/LICENSE)

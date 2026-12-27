@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 function git(...args) {
   return execFileSync("git", args, { encoding: "utf8" }).trim();
@@ -71,6 +71,7 @@ export function release(run = npm) {
   }
   const manifest = readFileSync("package.json");
   const lock = readFileSync("package-lock.json");
+  const changelog = readFileSync("CHANGELOG.md", "utf8");
   const { name, version } = JSON.parse(manifest);
   const target = nextVersion(version);
   if (!target) {
@@ -86,6 +87,22 @@ export function release(run = npm) {
   try {
     if (target !== version) {
       run("version", target, "--no-git-tag-version", "--ignore-scripts");
+      const notes = git(
+        "log",
+        "--no-merges",
+        "--format=- %s (%h)",
+        `v${version}..HEAD`,
+      );
+      const heading = "# Release notes";
+      if (!changelog.startsWith(heading)) {
+        throw new Error("Missing release notes heading.");
+      }
+      writeFileSync(
+        "CHANGELOG.md",
+        `${heading}\n\n## ${target}\n\n${notes}${changelog.slice(heading.length)}`,
+      );
+      mkdirSync("artifacts", { recursive: true });
+      writeFileSync("artifacts/release-notes.md", notes);
     }
     run("run", "test:packed");
     const archive = `./artifacts/${name.replace(/^@/, "").replace("/", "-")}-${target}.tgz`;
@@ -93,6 +110,7 @@ export function release(run = npm) {
   } catch (error) {
     writeFileSync("package.json", manifest);
     writeFileSync("package-lock.json", lock);
+    writeFileSync("CHANGELOG.md", changelog);
     throw error;
   }
   if (target !== version) {
@@ -103,6 +121,7 @@ export function release(run = npm) {
       "--",
       "package.json",
       "package-lock.json",
+      "CHANGELOG.md",
     );
   }
   git("tag", tag);

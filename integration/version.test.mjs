@@ -47,6 +47,8 @@ test("only successful releases advance versions and tags", (context) => {
       2,
     ),
   );
+  writeFileSync("CHANGELOG.md", "# Release notes\n");
+  writeFileSync(".gitignore", "artifacts/\n");
   git("add", ".");
   commit("feat!: initial implementation");
   const published = [];
@@ -90,11 +92,17 @@ test("only successful releases advance versions and tags", (context) => {
   commit("fix(cli): handle spaces");
   fail = true;
   assert.throws(() => release(simulate), /Publication failed/);
+  assert.equal(readFileSync("CHANGELOG.md", "utf8"), "# Release notes\n");
   check("0.0.1");
   assert.equal(git("tag", "--list", "v0.0.2").length, 0);
   fail = false;
   release(simulate);
   check("0.0.2");
+  assert.match(readFileSync("CHANGELOG.md", "utf8"), /## 0\.0\.2/);
+  assert.match(
+    readFileSync("artifacts/release-notes.md", "utf8"),
+    /handle spaces/,
+  );
   commit("feat: add a preset");
   commit("fix: handle missing config");
   release(simulate);

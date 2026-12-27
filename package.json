@@ -2,7 +2,7 @@
   "name": "@codective/standards",
   "version": "0.0.1",
   "description": "Shared TypeScript, React and CSS conventions with setup and migration commands.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "cs": "./dist/cli.mjs"
@@ -47,5 +47,27 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CodectiveOrg/standards.git"
+  },
+  "homepage": "https://github.com/CodectiveOrg/standards#readme",
+  "bugs": {
+    "url": "https://github.com/CodectiveOrg/standards/issues"
+  },
+  "keywords": [
+    "coding-standards",
+    "typescript",
+    "react",
+    "nextjs",
+    "biome",
+    "stylelint",
+    "linting",
+    "formatting"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
