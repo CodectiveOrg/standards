@@ -88,7 +88,7 @@ export function release(run = npm) {
       run("version", target, "--no-git-tag-version", "--ignore-scripts");
     }
     run("run", "test:packed");
-    const archive = `artifacts/${name.replace(/^@/, "").replace("/", "-")}-${target}.tgz`;
+    const archive = `./artifacts/${name.replace(/^@/, "").replace("/", "-")}-${target}.tgz`;
     run("publish", archive, "--registry=https://registry.npmjs.org/");
   } catch (error) {
     writeFileSync("package.json", manifest);

@@ -74,7 +74,7 @@ test("only successful releases advance versions and tags", (context) => {
     );
     assert.equal(
       published.at(-1),
-      `artifacts/example-standards-${expected}.tgz`,
+      `./artifacts/example-standards-${expected}.tgz`,
     );
     assert.equal(
       git("tag", "--list", `v${expected}`).toString().trim(),
