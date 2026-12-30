@@ -30,8 +30,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "tsc --noEmit && npm run build && node --test src/tests/*.test.mts src/formatting/tests/*.test.mts src/utils/tests/*.test.mts integration/version.test.mjs",
-    "format": "biome check --write .",
-    "format:check": "biome check .",
+    "format": "node src/format-source.mts --local --write && biome check --write .",
+    "format:check": "node src/format-source.mts --local --lint && biome check .",
     "prepack": "node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\" && npm run build",
     "release": "node version.mjs",
     "test:packed": "npm pack --loglevel=error && node --test integration/packed.test.mjs"

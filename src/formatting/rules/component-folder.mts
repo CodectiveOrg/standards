@@ -16,6 +16,7 @@ export function checkComponentFolder(
     .split(sep)
     .slice(1)
     .filter((directory) => directory === "components");
+
   if (privateComponentsFolders.length > 1) {
     return "Put private components in the owner's single components/ directory.";
   }

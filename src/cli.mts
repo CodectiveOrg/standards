@@ -6,6 +6,8 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { loadConfig, setup, usesAlias } from "./setup.mts";
+import { sourceOptions } from "./utils/command-line.utils.mts";
+import { isScript } from "./utils/files.utils.mts";
 
 const resolveModule = createRequire(import.meta.url).resolve;
 const [command, ...args] = process.argv.slice(2);
@@ -14,6 +16,7 @@ function run(file: string, options: string[]): void {
   const result = spawnSync(process.execPath, [file, ...options], {
     stdio: "inherit",
   });
+
   if (result.error) {
     throw result.error;
   }
@@ -22,28 +25,50 @@ function run(file: string, options: string[]): void {
   }
 }
 
+async function configure(): Promise<void> {
+  const supported =
+    command === "init"
+      ? ["--no-install", "--no-hooks", "--dry-run"]
+      : ["--dry-run", "--no-install"];
+
+  if (
+    args.some(
+      (arg) =>
+        !supported.includes(arg) &&
+        !(command === "migrate" && arg === "--format") &&
+        !(command === "init" && arg.startsWith("--preset=")),
+    )
+  ) {
+    throw new Error("Unknown setup option.");
+  }
+
+  await setup(command, args);
+
+  if (command === "migrate" && !args.includes("--format")) {
+    console.log(
+      "Setup only. Run cs migrate --format to apply source fixes, then cs check to review remaining issues.",
+    );
+  }
+  if (command === "migrate" && args.includes("--format")) {
+    if (args.includes("--dry-run")) {
+      console.log("Would run cs format after updating setup.");
+    } else {
+      run(fileURLToPath(import.meta.url), ["format"]);
+    }
+  }
+}
+
 async function main(): Promise<void> {
   if (!command || ["--help", "help", "-h"].includes(command)) {
     console.log(
-      "cs init [--preset=base|react|nextjs] [--no-hooks] [--no-install] [--dry-run]\ncs migrate [--dry-run]\ncs doctor\ncs format [--check]\ncs lint [--fix]\ncs css [--fix]\ncs check\nStandalone (no setup):\ncs check <path...> [--json]\ncs format <path...> [--dry-run | --check] [--json]\ncs conventions",
+      "cs init [--preset=base|react|nextjs] [--no-hooks] [--no-install] [--dry-run]\ncs migrate [--format] [--dry-run]\ncs doctor\ncs format [--check]\ncs lint [--fix]\ncs css [--fix]\ncs check\nStandalone (no setup):\ncs check <path...> [--json]\ncs format <path...> [--dry-run | --check] [--json]\ncs conventions",
     );
+
     return;
   }
   if (["init", "doctor", "migrate"].includes(command)) {
-    const supported =
-      command === "init"
-        ? ["--no-install", "--no-hooks", "--dry-run"]
-        : ["--dry-run", "--no-install"];
-    if (
-      args.some(
-        (arg) =>
-          !supported.includes(arg) &&
-          !(command === "init" && arg.startsWith("--preset=")),
-      )
-    ) {
-      throw new Error("Unknown setup option.");
-    }
-    await setup(command, args);
+    await configure();
+
     return;
   }
 
@@ -51,6 +76,7 @@ async function main(): Promise<void> {
     if (existsSync(".git")) {
       run(join(dirname(resolveModule("husky")), "bin.js"), []);
     }
+
     return;
   }
   if (command === "pre-commit") {
@@ -61,6 +87,7 @@ async function main(): Promise<void> {
       ),
       ["--max-arg-length", "4000"],
     );
+
     return;
   }
 
@@ -70,10 +97,18 @@ async function main(): Promise<void> {
       args.some((arg) => !arg.startsWith("-")))
   ) {
     const { runScoped } = await import("./scoped.mts");
+
     await runScoped(command, args);
+
     return;
   }
+
+  await runProject();
+}
+
+async function runProject(): Promise<void> {
   const staged = command === "staged";
+
   if (!staged && !["check", "format", "lint", "css"].includes(command)) {
     throw new Error("Unknown command. Run cs --help.");
   }
@@ -87,48 +122,48 @@ async function main(): Promise<void> {
   ) {
     throw new Error("Unknown option.");
   }
+
   const config = await loadConfig();
+
   process.env.CS_ALIASES = usesAlias(config) ? "on" : "off";
+
   const files = staged
     ? args.map((file) => relative(process.cwd(), file))
     : ["."];
+
   if (!files.length) {
     return;
   }
+
+  checkProject(files, staged);
+}
+
+function checkProject(files: string[], staged: boolean): void {
   const biome = resolveModule("@biomejs/biome/bin/biome");
   const source = fileURLToPath(new URL("./format-source.mjs", import.meta.url));
-  const css = staged
-    ? files.filter((file) => /^src[\\/].*\.css$/.test(file))
-    : globSync("src/**/*.css").length
-      ? ["src/**/*.css"]
-      : [];
-  const stylelint = (fix: boolean) => {
-    if (css.length) {
-      run(
-        resolveModule("stylelint/package.json").replace(
-          /package\.json$/,
-          "bin/stylelint.mjs",
-        ),
-        [...css, ...(fix ? ["--fix"] : [])],
-      );
-    }
-  };
+
   if (command === "css") {
-    stylelint(args.includes("--fix"));
+    stylelint(files, staged, args.includes("--fix"));
+
     return;
   }
 
   const write = command === "format" && !args.includes("--check");
+
   if (command !== "lint") {
     const selected = staged
-      ? files.filter((file) => /^src[\\/].*\.tsx?$/.test(file))
+      ? files.filter((file) => /^src[\\/]/.test(file) && isScript(file))
       : [];
+
+    const options = sourceOptions(write, command === "format");
+
     if (!staged || selected.length) {
-      run(source, [...(write ? ["--write"] : []), ...selected]);
+      run(source, [...options, ...selected]);
     }
     if (write) {
-      stylelint(true);
+      stylelint(files, staged, true);
     }
+
     run(biome, [
       "check",
       "--linter-enabled=false",
@@ -139,17 +174,41 @@ async function main(): Promise<void> {
   }
   if (command !== "format") {
     const fix = command === "lint" && args.includes("--fix");
+
     run(biome, [
       "lint",
       "--no-errors-on-unmatched",
       ...(fix ? ["--write"] : []),
       ...files,
     ]);
-    stylelint(fix);
+    stylelint(files, staged, fix);
+
+    if (command === "lint") {
+      run(source, ["--lint-only"]);
+    }
   }
   if (command === "check" && existsSync("tsconfig.json")) {
     const project = createRequire(`${process.cwd()}/package.json`);
+
     run(project.resolve("typescript/bin/tsc"), ["--noEmit"]);
+  }
+}
+
+function stylelint(files: string[], staged: boolean, fix: boolean): void {
+  const allCss =
+    !staged && globSync("src/**/*.css").length ? ["src/**/*.css"] : [];
+  const css = staged
+    ? files.filter((file) => /^src[\\/].*\.css$/.test(file))
+    : allCss;
+
+  if (css.length) {
+    run(
+      resolveModule("stylelint/package.json").replace(
+        /package\.json$/,
+        "bin/stylelint.mjs",
+      ),
+      [...css, ...(fix ? ["--fix"] : [])],
+    );
   }
 }
 

@@ -107,6 +107,22 @@ test("the archive supports new projects, repeated setup, hooks and custom rules"
     ".husky/_",
   );
   mkdirSync(file("src"));
+  const utility = file("src/count.mts");
+  const original = "export function count(){const total=1;return total;}";
+  writeFileSync(utility, original);
+
+  success(cli("migrate", "--format", "--dry-run"));
+  success(cli("migrate"));
+  assert.equal(readFileSync(utility, "utf8"), original);
+
+  success(cli("migrate", "--format"));
+  const formatted = readFileSync(utility, "utf8");
+  assert.match(formatted, /total = 1;\n\n {2}return total;/);
+  assert.match(cli("check").stderr, /explicit return type/);
+  assert.match(cli("lint").stderr, /explicit return type/);
+  writeFileSync(utility, formatted.replace("count()", "count(): number"));
+  success(cli("check"));
+
   writeFileSync(
     file("src/page.tsx"),
     'export const Example = () => <button type="button" onClick={()=> alert(1)}>Test</button>',

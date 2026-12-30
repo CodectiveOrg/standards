@@ -6,6 +6,7 @@ const directiveWithoutBlankLine =
 export class DirectiveSpacingRule {
   public format(source: string): FormattingResultType {
     const match = directiveWithoutBlankLine.exec(source);
+
     if (!match) {
       return { source, issues: [] };
     }

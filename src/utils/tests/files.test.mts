@@ -9,13 +9,16 @@ import { findFiles } from "../files.utils.mts";
 test("finds matching files recursively under the supplied directory", (context) => {
   const temporaryRoot = resolve(tmpdir());
   const directory = mkdtempSync(join(temporaryRoot, "find-files-test-"));
+
   context.after(() => {
     if (dirname(directory) === temporaryRoot) {
       rmSync(directory, { recursive: true, force: true });
     }
   });
+
   const nestedDirectory = join(directory, "nested.txt");
   const matchingFile = join(nestedDirectory, "example.txt");
+
   mkdirSync(nestedDirectory);
   writeFileSync(matchingFile, "example");
   writeFileSync(join(directory, "ignored.json"), "{}");

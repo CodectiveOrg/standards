@@ -10,3 +10,7 @@ export function findFiles(
     .map((entry) => join(entry.parentPath, entry.name))
     .filter(matches);
 }
+
+export function isScript(file: string): boolean {
+  return /\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file);
+}

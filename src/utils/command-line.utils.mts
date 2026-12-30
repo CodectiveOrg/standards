@@ -1,3 +1,5 @@
+import type { CommandLineArgumentsType } from "./types/command-line-arguments.type.ts";
+
 export function splitCommandLineArguments(
   recognizedFlags: readonly string[],
   commandArguments: readonly string[] = process.argv.slice(2),
@@ -16,4 +18,10 @@ export function splitCommandLineArguments(
   return { flags, positionalArguments };
 }
 
-import type { CommandLineArgumentsType } from "./types/command-line-arguments.type.ts";
+export function sourceOptions(write: boolean, format: boolean): string[] {
+  if (write) {
+    return ["--write"];
+  }
+
+  return format ? [] : ["--lint"];
+}

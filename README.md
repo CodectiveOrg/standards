@@ -43,8 +43,8 @@ Commit the package manifest, lockfile and generated configuration. Use `npm ci` 
 
 ```sh
 npm install -D @codective/standards@latest
-npx cs migrate --dry-run
-npx cs migrate
+npx cs migrate --format --dry-run
+npx cs migrate --format
 npx cs check
 ```
 
@@ -54,12 +54,20 @@ Use your framework's scaffolder first if you need an app. This tool configures s
 
 - `cs init` detects Next.js, React or base from dependencies. Override with `--preset=nextjs`, `--preset=react` or `--preset=base`. Pass `--no-hooks` to skip Git hooks.
 - `cs migrate` refreshes generated import groups, managed agent guidance and missing setup files. Both commands support `--dry-run` and `--no-install`.
+- `cs migrate --format` runs project-wide formatting after setup. Its dry run lists setup changes and announces the formatting step. Use `cs format src --dry-run --json` for a scoped source preview with the detected preset.
 - `cs doctor` reports pending setup changes and configuration conflicts. Review any existing scripts and merge the shared commands yourself if needed. The CLI preserves existing tool configs and npm scripts.
 - `cs format` runs source fixes, Stylelint fixes and Biome formatting. Use `--check` for a read-only source and format check.
-- `cs lint` checks Biome and CSS. `cs css` checks only CSS. Both support `--fix`.
+- `cs lint` checks Biome, source structure and CSS. `cs css` checks only CSS. Both support `--fix`.
 - `cs check` checks formatting, lint and, when tsconfig.json exists, TypeScript. Run this in CI after npm ci. The hook checks staged files only.
 
-Run installed commands through `npx cs` or npm scripts. Review the first formatting diff separately. Custom TypeScript checks and CSS checks target src. React presets include GritQL event handler rules. Only enable the parent import rewrite when @/_ resolves to src/_.
+Run installed commands through `npx cs` or npm scripts. Review the first formatting diff separately. Custom script and CSS checks target `src` for project commands. React presets include GritQL event handler rules. Only enable the parent import rewrite when @/_ resolves to src/_.
+
+## Source rules
+
+- The formatter parses JS, JSX, TS, TSX, MJS, CJS, MTS and CTS. It adds blank lines between detected statement groups, functions and separate returns. Review adjacent statements with the same syntax for changes of purpose.
+- The checker requires explicit TypeScript return types on declarations, methods, getters and assigned functions. Inline anonymous callbacks can infer their types.
+- The checker reports functions over 60 lines, files over 250 lines, control flow deeper than three levels, nested ternaries and out-of-order known hooks in JSX and TSX.
+- Fix reported contracts and extract helpers or modules with the project context. The formatter leaves types, execution order and file boundaries to the developer or agent. Run `cs check` after reviewing the diff.
 
 ## Customize
 

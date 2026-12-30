@@ -14,6 +14,7 @@ export class ParentImportAliasesRule {
   public format(source: string, filePath: string): FormattingResultType {
     const fileDirectory = dirname(resolve(filePath));
     const [group, owner] = relative(this.sourceRoot, fileDirectory).split(sep);
+
     if (!group || group === "..") {
       return { source, issues: [] };
     }
@@ -32,6 +33,7 @@ export class ParentImportAliasesRule {
         fileDirectory,
         ownerDirectory,
       );
+
       if (!aliasPath) {
         continue;
       }
@@ -39,6 +41,7 @@ export class ParentImportAliasesRule {
       const specifierStart = importedFile.pos + 1;
       const specifierEnd = importedFile.end + 1;
       const originalPath = source.slice(specifierStart, specifierEnd);
+
       issues.push({
         offset: specifierStart,
         message: `Replace the parent-relative import path ${JSON.stringify(originalPath)} with ${JSON.stringify(aliasPath)}.`,
@@ -62,6 +65,7 @@ export class ParentImportAliasesRule {
     }
 
     const targetPath = resolve(fileDirectory, importPath);
+
     if (!targetPath.startsWith(this.sourceRoot + sep)) {
       return undefined;
     }

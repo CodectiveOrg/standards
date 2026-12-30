@@ -29,10 +29,8 @@ These conventions apply to every code change in the repository.
 - Split static collections by variable name into `data/<name>.data.ts`.
 - Keep layout decisions in the owning page.
 - Keep navigation decisions in the owning page.
-- Treat 100 lines as a soft cap for components. Above that, consider extracting
-  smaller components, hooks, utilities, or other focused modules. Keep a clean
-  component over 100 lines when splitting it would hurt readability or
-  maintainability.
+- Apply the function and file limits below to components too. Extract hooks,
+  private components and data by responsibility.
 - Extract substantial conditional rendering branches into their own components.
   Keep short, simple elements inline.
 
@@ -42,7 +40,10 @@ These conventions apply to every code change in the repository.
 - Use `.tsx` only for JSX.
 - Infer initialized values.
 - Infer contextually typed callbacks.
-- Type function boundaries explicitly when inference would obscure the contract.
+- Declare explicit return types on TypeScript functions, methods, getters,
+  assigned arrow functions and function expressions.
+- Allow contextual typing for anonymous inline callbacks. Constructors and
+  setters have no return annotation.
 - Default-export named components with an explicit `ReactElement` return type.
 - Default to `ReactNode` for renderable values.
 - Default to `PropsWithChildren` for props that accept children.
@@ -127,6 +128,16 @@ These conventions apply to every code change in the repository.
 - Update or remove import group matchers when import paths change.
 - Run `npx cs migrate` and the formatter after changing import groups.
 
+## Functions and modules
+
+- Keep each function or callback within 60 lines including its signature and body.
+- Keep each implementation file within 250 lines. Split by responsibility and
+  preserve public exports when extracting modules.
+- Limit nested conditionals, loops, switches and try statements to three levels
+  per function. Use guards or extract a helper before adding a fourth level.
+- Replace nested ternaries with named steps or guard clauses.
+- Separate fixture setup, actions and assertions in tests.
+
 ## Code readability
 
 - Express intent directly in data and conditions, such as `isExternal` on a
@@ -148,6 +159,17 @@ These conventions apply to every code change in the repository.
 - Leave a blank line between functions.
 - Leave a blank line before a separate return.
 - Split complex assignments into named steps.
+
+### Example of logical grouping
+
+```ts
+function total(items: number[]): number {
+  const subtotal = items.reduce((sum, item) => sum + item, 0);
+  const discount = discountFor(subtotal);
+
+  return subtotal - discount;
+}
+```
 
 ### Hook grouping
 
