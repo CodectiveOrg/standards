@@ -28,8 +28,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc",
-    "test": "npm run build && node --test src/tests/*.test.mts src/formatting/tests/*.test.mts src/utils/tests/*.test.mts integration/version.test.mjs",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsc --noEmit && npm run build && node --test src/tests/*.test.mts src/formatting/tests/*.test.mts src/utils/tests/*.test.mts integration/version.test.mjs",
     "format": "biome check --write .",
     "format:check": "biome check .",
     "prepack": "node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\" && npm run build",
