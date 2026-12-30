@@ -136,7 +136,24 @@ test("the archive supports new projects, repeated setup, hooks and custom rules"
   assert.match(formatted, /total = 1;\n\n {2}return total;/);
   assert.match(cli("check").stderr, /explicit return type/);
   assert.match(cli("lint").stderr, /explicit return type/);
-  writeFileSync(utility, formatted.replace("count()", "count(): number"));
+  const config = file("tsconfig.json");
+  writeFileSync(
+    config,
+    '{"include":["src/**/*.mts"],"compilerOptions":{"strict":true,"skipLibCheck":true}}',
+  );
+  const preview = cli("refactor", "--dry-run");
+  success(preview);
+  assert.match(preview.stdout, /count\.mts:1 : number/);
+  assert.equal(readFileSync(utility, "utf8"), formatted);
+  success(cli("refactor", "src/count.mts"));
+  assert.equal(
+    readFileSync(utility, "utf8"),
+    formatted.replace("count()", "count(): number"),
+  );
+  const repeated = cli("refactor");
+  success(repeated);
+  assert.match(repeated.stdout, /Refactored 0 files/);
+  rmSync(config);
   success(cli("check"));
 
   writeFileSync(

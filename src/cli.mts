@@ -66,7 +66,7 @@ async function configure(): Promise<void> {
 async function main(): Promise<void> {
   if (!command || ["--help", "help", "-h"].includes(command)) {
     console.log(
-      "cs init [--preset=base|react|nextjs] [--no-hooks] [--no-install] [--dry-run]\ncs migrate [--format] [--dry-run]\ncs doctor\ncs format [--check]\ncs lint [--fix]\ncs css [--fix]\ncs check\nStandalone (no setup):\ncs check <path...> [--json]\ncs format <path...> [--dry-run | --check] [--json]\ncs conventions",
+      "cs init [--preset=base|react|nextjs] [--no-hooks] [--no-install] [--dry-run]\ncs migrate [--format] [--dry-run]\ncs doctor\ncs refactor [path...] [--dry-run]\ncs format [--check]\ncs lint [--fix]\ncs css [--fix]\ncs check\nStandalone (no setup):\ncs check <path...> [--json]\ncs format <path...> [--dry-run | --check] [--json]\ncs conventions",
     );
 
     return;
@@ -74,6 +74,14 @@ async function main(): Promise<void> {
 
   if (["init", "doctor", "migrate"].includes(command)) {
     await configure();
+
+    return;
+  }
+
+  if (command === "refactor") {
+    const { refactor } = await import("./refactor.mts");
+
+    refactor(args);
 
     return;
   }

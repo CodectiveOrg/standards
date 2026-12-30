@@ -62,6 +62,23 @@ Use your framework's scaffolder first if you need an app. This tool configures s
 
 Run installed commands through `npx cs` or npm scripts. Review the first formatting diff separately. Custom script and CSS checks target `src` for project commands. React presets include GritQL event handler rules. Only enable the parent import rewrite when @/_ resolves to src/_.
 
+## TypeScript refactoring
+
+Run this separately from migration in a project with a clean type check and a root tsconfig.json or jsconfig.json.
+
+```sh
+npx cs refactor --dry-run
+npx cs refactor
+npx cs format
+npx cs check
+```
+
+- Preview lists proposed edits by file and line. Pass files or folders to limit edits, for example `npx cs refactor src/components --dry-run`. The default selection is `src`.
+- The command adds short inferred return types to TypeScript functions that require annotations. It skips declarations, existing annotations, inferred predicates, anonymous object shapes and types containing `any`.
+- It converts direct chains like `return a ? x : b ? y : z;` and equivalent arrow bodies into ordered guards. It skips commented branches and leaves other expressions alone.
+- The package compiler checks the whole configured project before and after planning, including during preview. A type error stops the write. Only selected TypeScript sources in that project can change.
+- Review the diff and run your tests. Type checking cannot prove runtime behavior or choose good names and module boundaries. Extract nested calls, split oversized files and review remaining diagnostics manually.
+
 ## Shared coding preferences
 
 Follow [the enforcement workflow](docs/preference-enforcement.md) when adding a preference. Verify the rule with the installed archive before reporting it as enforced.

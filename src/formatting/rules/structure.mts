@@ -8,7 +8,7 @@ const maxFunctionLines = 60;
 const maxFileLines = 250;
 const maxDepth = 3;
 
-function requiresType(node: ts.FunctionLikeDeclaration): boolean {
+export function requiresType(node: ts.FunctionLikeDeclaration): boolean {
   if (ts.isConstructorDeclaration(node) || ts.isSetAccessorDeclaration(node)) {
     return false;
   }
