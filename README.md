@@ -62,10 +62,15 @@ Use your framework's scaffolder first if you need an app. This tool configures s
 
 Run installed commands through `npx cs` or npm scripts. Review the first formatting diff separately. Custom script and CSS checks target `src` for project commands. React presets include GritQL event handler rules. Only enable the parent import rewrite when @/_ resolves to src/_.
 
+## Shared coding preferences
+
+Follow [the enforcement workflow](docs/preference-enforcement.md) when adding a preference. Verify the rule with the installed archive before reporting it as enforced.
+
 ## Source rules
 
-- The formatter parses JS, JSX, TS, TSX, MJS, CJS, MTS and CTS. It adds blank lines between detected statement groups, functions and separate returns. Review adjacent statements with the same syntax for changes of purpose.
+- The formatter parses JS, JSX, TS, TSX, MJS, CJS, MTS and CTS. It adds braces to control flow and separates independent `if` statements, logical groups, functions and separate returns with blank lines. Biome expands nonempty blocks. Expression-bodied arrows and `else if` chains stay intact. Review adjacent statements with the same syntax for changes of purpose.
 - The checker requires explicit TypeScript return types on declarations, methods, getters and assigned functions. Inline anonymous callbacks can infer their types.
+- The checker flags multiline calls with directly nested calls in assignments and return statements. Extract named values or a focused helper. Review other wrapped expressions for the same opportunity.
 - The checker reports functions over 60 lines, files over 250 lines, control flow deeper than three levels, nested ternaries and out-of-order known hooks in JSX and TSX.
 - Fix reported contracts and extract helpers or modules with the project context. The formatter leaves types, execution order and file boundaries to the developer or agent. Run `cs check` after reviewing the diff.
 

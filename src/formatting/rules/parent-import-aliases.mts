@@ -69,6 +69,7 @@ export class ParentImportAliasesRule {
     if (!targetPath.startsWith(this.sourceRoot + sep)) {
       return undefined;
     }
+
     if (ownerDirectory && targetPath.startsWith(ownerDirectory + sep)) {
       return undefined;
     }

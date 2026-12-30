@@ -138,6 +138,32 @@ These conventions apply to every code change in the repository.
 - Replace nested ternaries with named steps or guard clauses.
 - Separate fixture setup, actions and assertions in tests.
 
+## Control flow and function bodies
+
+- Leave one blank line between independent `if` statements, even when both
+  branches return early.
+- Keep an `if`, its `else if` branches and its `else` together as a single chain.
+- Use braces around each branch and loop body, including single statements.
+- Put statements inside braces on their own lines. This applies to functions,
+  methods and block-bodied arrows too.
+- Allow expression-bodied arrows that return a value immediately.
+
+```js
+function transform(values) {
+  if (!values) {
+    return [];
+  }
+
+  if (values.length === 1) {
+    return values;
+  } else if (values.length > 10) {
+    return values.slice(0, 10);
+  } else {
+    return values.map((x) => 2 * x);
+  }
+}
+```
+
 ## Code readability
 
 - Express intent directly in data and conditions, such as `isExternal` on a
@@ -158,7 +184,28 @@ These conventions apply to every code change in the repository.
 - Separate adjacent logical groups with exactly one blank line.
 - Leave a blank line between functions.
 - Leave a blank line before a separate return.
-- Split complex assignments into named steps.
+
+### Expressions and intermediate values
+
+- Prefer expressions that fit on one line.
+- When an expression wraps, extract intermediate values with names that explain
+  each step. Keep the existing line width.
+- Prefer a focused function with an explicit return type when the steps form a
+  single operation or are repeated.
+- Keep multiline data literals readable. Avoid extracting values solely to
+  compress an object or array.
+
+```ts
+function readPackageVersion(): string {
+  const packageJsonPath = new URL("../package.json", import.meta.url);
+  const packageJsonFile = readFileSync(packageJsonPath, "utf8");
+  const packageJson: { version: string } = JSON.parse(packageJsonFile);
+
+  return packageJson.version;
+}
+
+export const version = readPackageVersion();
+```
 
 ### Example of logical grouping
 

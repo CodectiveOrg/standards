@@ -11,10 +11,7 @@ import {
   prepareWorkspace,
   projectPreset,
 } from "./scoped/workspace.mts";
-
-const version: string = JSON.parse(
-  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-).version;
+import { version } from "./setup-plan.mts";
 
 type Options = { paths: string[]; preview: boolean; write: boolean };
 
@@ -129,12 +126,10 @@ function printReport(report: ScopedReportType): void {
 
 export function runScoped(command: string, args: string[]): void {
   if (command === "conventions") {
-    console.log(
-      readFileSync(
-        new URL("../docs/coding-conventions.md", import.meta.url),
-        "utf8",
-      ),
-    );
+    const guidePath = new URL("../docs/coding-conventions.md", import.meta.url);
+    const guide = readFileSync(guidePath, "utf8");
+
+    console.log(guide);
 
     return;
   }
@@ -161,13 +156,10 @@ export function runScoped(command: string, args: string[]): void {
       throw error;
     }
 
-    console.log(
-      JSON.stringify({
-        version,
-        command,
-        issues: [error instanceof Error ? error.message : String(error)],
-      }),
-    );
+    const message = error instanceof Error ? error.message : String(error);
+    const report = { version, command, issues: [message] };
+
+    console.log(JSON.stringify(report));
     process.exitCode = 1;
   } finally {
     rmSync(temporary, { recursive: true, force: true });

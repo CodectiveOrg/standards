@@ -25,6 +25,7 @@ export function detectPreset(
   if (dependencies.next) {
     return "nextjs";
   }
+
   if (dependencies.react) {
     return "react";
   }
@@ -66,10 +67,8 @@ export function usesAlias(config: ConfigType): boolean {
 }
 
 function install(): void {
-  const bundled = resolve(
-    dirname(process.execPath),
-    "node_modules/npm/bin/npm-cli.js",
-  );
+  const nodeDirectory = dirname(process.execPath);
+  const bundled = resolve(nodeDirectory, "node_modules/npm/bin/npm-cli.js");
   const npm =
     process.env.npm_execpath || (existsSync(bundled) ? bundled : undefined);
   const args = ["install", "--no-audit", "--no-fund"];
@@ -157,6 +156,7 @@ export async function setup(command: string, flags: string[]): Promise<void> {
   ) {
     install();
   }
+
   if (
     doctor &&
     (changes.size ||
@@ -167,6 +167,7 @@ export async function setup(command: string, flags: string[]): Promise<void> {
       "Resolve the reported differences, run npm install and cs migrate, then retry.",
     );
   }
+
   if (!changes.size) {
     console.log(`Standards ${version} (${config.preset}). No changes needed.`);
   }

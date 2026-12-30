@@ -7,9 +7,11 @@ function group(statement: ts.Statement): string {
   if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) {
     return "function";
   }
+
   if (ts.isReturnStatement(statement) || ts.isThrowStatement(statement)) {
     return "exit";
   }
+
   if (
     ts.isIfStatement(statement) ||
     ts.isIterationStatement(statement, false) ||
@@ -35,6 +37,7 @@ function group(statement: ts.Statement): string {
     if (hook) {
       return hook;
     }
+
     if (/^(assert|expect)(\.|$)/.test(name)) {
       return "assertion";
     }
@@ -52,6 +55,7 @@ function needsSpace(previous: ts.Statement, current: ts.Statement): boolean {
   const after = group(current);
 
   return (
+    (ts.isIfStatement(previous) && ts.isIfStatement(current)) ||
     ts.isIterationStatement(previous, false) ||
     ts.isIterationStatement(current, false) ||
     before === "function" ||
@@ -70,11 +74,14 @@ function inspect(
     const previous = statements[index - 1];
     const current = statements[index];
     const start = current.getStart(file);
-    const gap = file.text.slice(previous.end, start);
+    const trailing = ts.getTrailingCommentRanges(file.text, previous.end);
+    const end = trailing?.at(-1)?.end ?? previous.end;
+    const gap = file.text.slice(end, start);
 
-    if (/\n\s*\n/.test(gap) || /^[^\n]*\/\*/.test(gap)) {
+    if (/\n\s*\n/.test(gap)) {
       continue;
     }
+
     if (ts.isStatement(previous) && ts.isStatement(current)) {
       if (!needsSpace(previous, current)) {
         continue;
@@ -89,7 +96,7 @@ function inspect(
     // Keep leading comments attached to their statement and trailing comments on their line.
     const firstBreak = gap.indexOf("\n");
 
-    offsets.push(firstBreak < 0 ? start : previous.end + firstBreak + 1);
+    offsets.push(firstBreak < 0 ? start : end + firstBreak + 1);
   }
 }
 
@@ -98,9 +105,15 @@ export function statementSpacing(file: ts.SourceFile): FormattingResultType {
   const newline = file.text.includes("\r\n") ? "\r\n" : "\n";
 
   function visit(node: ts.Node): void {
-    if (ts.isSourceFile(node) || ts.isBlock(node) || ts.isModuleBlock(node)) {
+    if (
+      ts.isSourceFile(node) ||
+      ts.isBlock(node) ||
+      ts.isModuleBlock(node) ||
+      ts.isCaseOrDefaultClause(node)
+    ) {
       inspect(file, offsets, node.statements);
     }
+
     if (ts.isClassLike(node)) {
       inspect(file, offsets, node.members);
     }

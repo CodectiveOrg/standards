@@ -11,18 +11,18 @@ export function readProject(): ts.ParsedCommandLine | undefined {
     return;
   }
 
-  return ts.getParsedCommandLineOfConfigFile(
-    resolve(file),
-    { noEmit: true },
-    {
-      ...ts.sys,
-      onUnRecoverableConfigFileDiagnostic(error): void {
-        throw new Error(
-          ts.flattenDiagnosticMessageText(error.messageText, "\n"),
-        );
-      },
+  const path = resolve(file);
+  const options = { noEmit: true };
+  const host: ts.ParseConfigFileHost = {
+    ...ts.sys,
+    onUnRecoverableConfigFileDiagnostic(error): void {
+      const message = ts.flattenDiagnosticMessageText(error.messageText, "\n");
+
+      throw new Error(message);
     },
-  );
+  };
+
+  return ts.getParsedCommandLineOfConfigFile(path, options, host);
 }
 
 export function mapsSourceAlias(

@@ -3,7 +3,10 @@ import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { sourceOptions } from "../utils/command-line.utils.mts";
+import {
+  resolveExecutable,
+  sourceOptions,
+} from "../utils/command-line.utils.mts";
 import { isScript } from "../utils/files.utils.mts";
 
 const resolveModule = createRequire(import.meta.url).resolve;
@@ -54,6 +57,7 @@ function run(
     if (result.error) {
       throw result.error;
     }
+
     if (result.status !== 0) {
       issues.push(
         (result.stderr + result.stdout)
@@ -82,10 +86,7 @@ export function runTools(
   );
 
   if (css.length) {
-    const stylelint = join(
-      dirname(resolveModule("stylelint/package.json")),
-      "bin/stylelint.mjs",
-    );
+    const stylelint = resolveExecutable("stylelint", "stylelint.mjs");
 
     run(
       environment,

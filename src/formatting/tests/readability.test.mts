@@ -3,6 +3,7 @@ import { test } from "node:test";
 import ts from "typescript";
 
 import { isScript } from "../../utils/files.utils.mts";
+import { blockStatements } from "../rules/block-statements.mts";
 import { statementSpacing } from "../rules/statement-spacing.mts";
 import { structureIssues } from "../rules/structure.mts";
 
@@ -125,4 +126,54 @@ test("separates adjacent processing loops", (): void => {
     statementSpacing(parse(input)).source,
     input.replace("}\n", "}\n\n"),
   );
+});
+
+test("nested unbraced conditions keep comments and the inner else", (): void => {
+  const input = "if (outer) if (inner) /* keep */ one(); else two();";
+  const result = blockStatements(parse(input));
+  const file = parse(result.source);
+  const outer = file.statements[0];
+
+  assert.equal(result.issues.length, 3);
+  assert.match(result.source, /keep/);
+  assert.ok(ts.isIfStatement(outer) && ts.isBlock(outer.thenStatement));
+  assert.equal(outer.elseStatement, undefined);
+
+  const inner = outer.thenStatement.statements[0];
+
+  assert.ok(
+    ts.isIfStatement(inner) &&
+      inner.elseStatement &&
+      ts.isBlock(inner.elseStatement),
+  );
+  assert.deepEqual(blockStatements(file).issues, []);
+});
+
+test("separates independent guards within a switch case, preserving chains", (): void => {
+  const source = "switch(x){case 1: if(a){} else if(b){} else {}\nif(c){} }";
+  const result = statementSpacing(parse(source));
+
+  assert.equal(result.source, source.replace("}\nif", "}\n\nif"));
+  assert.equal(result.issues.length, 1);
+});
+
+test("keeps a trailing block comment with its guard", (): void => {
+  const source = "if(a){} /* first */\nif(b){}";
+  const output = statementSpacing(parse(source)).source;
+
+  assert.equal(output, "if(a){} /* first */\n\nif(b){}");
+  assert.deepEqual(statementSpacing(parse(output)).issues, []);
+});
+
+test("flags multiline nested values and accepts named steps", (): void => {
+  const nested =
+    "const version = JSON.parse(\n  readFileSync(path, 'utf8'),\n).version;";
+  const steps =
+    "const contents = readFileSync(path, 'utf8');\nconst manifest = JSON.parse(contents);\nconst version = manifest.version;";
+  const data = "const options = {\n  values: [first(), second()],\n};";
+
+  assert.match(structureIssues(parse(nested))[0].message, /named values/);
+  assert.deepEqual(structureIssues(parse(steps)), []);
+  assert.deepEqual(structureIssues(parse(data)), []);
+  assert.deepEqual(structureIssues(parse("const count = Number(read());")), []);
 });

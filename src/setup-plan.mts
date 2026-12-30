@@ -3,10 +3,16 @@ import { existsSync, readFileSync } from "node:fs";
 import type { ConfigType } from "./config.mts";
 
 export const packageName = "@codective/standards";
-export const version = JSON.parse(
-  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-).version;
+export const version = readPackageVersion();
 export const configPath = "cs.config.mts";
+
+function readPackageVersion(): string {
+  const packageJsonPath = new URL("../package.json", import.meta.url);
+  const packageJsonFile = readFileSync(packageJsonPath, "utf8");
+  const packageJson: { version: string } = JSON.parse(packageJsonFile);
+
+  return packageJson.version;
+}
 
 export const read = (file: string): string =>
   existsSync(file) ? readFileSync(file, "utf8") : "";
@@ -25,6 +31,7 @@ const scripts = {
 };
 
 type Manifest = {
+  peerDependencies?: Record<string, string>;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   scripts?: Record<string, string>;
@@ -41,7 +48,9 @@ export type Plan = {
 };
 
 export function readManifest(): Manifest {
-  return JSON.parse(read("package.json") || "{}");
+  const contents = read("package.json") || "{}";
+
+  return JSON.parse(contents);
 }
 
 export function createPlan(): Plan {
@@ -129,6 +138,7 @@ export function planManifest(
     manifest.devDependencies ??= {};
     manifest.devDependencies[packageName] = `^${version}`;
   }
+
   if (!existsSync("package.json")) {
     manifest.private = true;
     manifest.name = "my-project";
@@ -178,9 +188,11 @@ export function planProject(
       }).replace(/\[\s+"\.\/src\/\*"\s+\]/, '["./src/*"]'),
     );
   }
+
   if (!existsSync(".gitignore")) {
     plan(".gitignore", "node_modules/\n");
   }
+
   if (!existsSync(".gitattributes")) {
     plan(".gitattributes", "* text=auto eol=lf\n");
   }
@@ -200,6 +212,7 @@ export function planGuidance(output: Plan): void {
     "Read the [review dictionary](node_modules/" +
       packageName +
       "/docs/review-dictionary.md) for shorthand.",
+    "For shared coding preferences, follow [the enforcement workflow](node_modules/@codective/standards/docs/preference-enforcement.md).",
     "Review logical groups, return types and file responsibilities. Extract focused helpers and modules where needed.",
     "Run `npx cs format` on the intended paths, then review the diff.",
     "Run `npx cs check` before completing code changes.",

@@ -1,22 +1,15 @@
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { ConfigType } from "../config.mts";
 import { detectPreset } from "../setup.mts";
+import { readManifest } from "../setup-plan.mts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 export function projectPreset(): ConfigType["preset"] {
-  const manifest = existsSync("package.json")
-    ? JSON.parse(readFileSync("package.json", "utf8"))
-    : {};
+  const manifest = readManifest();
 
   return detectPreset({
     ...manifest.peerDependencies,

@@ -12,9 +12,8 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const entryPoint = fileURLToPath(
-  new URL("../format-source.mts", import.meta.url),
-);
+const formatterUrl = new URL("../format-source.mts", import.meta.url);
+const entryPoint = fileURLToPath(formatterUrl);
 
 function runIn(
   directory: string,

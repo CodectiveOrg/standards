@@ -19,6 +19,7 @@ export function statementExpression(
   if (ts.isExpressionStatement(statement)) {
     return statement.expression;
   }
+
   if (ts.isVariableStatement(statement)) {
     return statement.declarationList.declarations[0]?.initializer;
   }
@@ -58,6 +59,7 @@ export function hookIssues(
     if (index < 0) {
       continue;
     }
+
     if (index < last) {
       issues.push({
         offset: statement.getStart(file),

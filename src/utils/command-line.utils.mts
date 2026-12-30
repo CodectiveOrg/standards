@@ -1,3 +1,6 @@
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+
 import type { CommandLineArgumentsType } from "./types/command-line-arguments.type.ts";
 
 export function splitCommandLineArguments(
@@ -24,4 +27,12 @@ export function sourceOptions(write: boolean, format: boolean): string[] {
   }
 
   return format ? [] : ["--lint"];
+}
+
+export function resolveExecutable(name: string, filename: string): string {
+  const resolveModule = createRequire(import.meta.url).resolve;
+  const manifestPath = resolveModule(`${name}/package.json`);
+  const directory = dirname(manifestPath);
+
+  return join(directory, "bin", filename);
 }

@@ -10,12 +10,9 @@ import {
 } from "./setup-plan.mts";
 
 function importsConfig(config: ConfigType): string {
-  const base = JSON.parse(
-    readFileSync(
-      new URL("../configs/biome/base.json", import.meta.url),
-      "utf8",
-    ),
-  );
+  const presetPath = new URL("../configs/biome/base.json", import.meta.url);
+  const presetFile = readFileSync(presetPath, "utf8");
+  const base = JSON.parse(presetFile);
   const groups = base.assist.actions.source.organizeImports.options.groups;
   const libraries = (config.imports?.libraries ?? []).map((name) =>
     Array.isArray(name)

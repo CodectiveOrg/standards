@@ -1,6 +1,7 @@
 import ts from "typescript";
 
 import type { FormattingIssueType } from "../types/formatting-issue.type.ts";
+import { expressionIssue } from "./expressions.mts";
 import { hookIssues } from "./hooks.mts";
 
 const maxFunctionLines = 60;
@@ -11,6 +12,7 @@ function requiresType(node: ts.FunctionLikeDeclaration): boolean {
   if (ts.isConstructorDeclaration(node) || ts.isSetAccessorDeclaration(node)) {
     return false;
   }
+
   if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) {
     return (
       !!node.name ||
@@ -48,6 +50,10 @@ function lines(file: ts.SourceFile, node: ts.Node): number {
   return end.line - start + 1;
 }
 
+function sizeMessage(subject: string, limit: number): string {
+  return `Split this ${subject} (maximum ${limit} lines).`;
+}
+
 export function structureIssues(file: ts.SourceFile): FormattingIssueType[] {
   if (file.isDeclarationFile) {
     return [];
@@ -67,22 +73,22 @@ export function structureIssues(file: ts.SourceFile): FormattingIssueType[] {
       if (ts.isBlock(callable) && /\.[jt]sx$/i.test(file.fileName)) {
         issues.push(...hookIssues(file, callable));
       }
+
       if (typed && !node.type && requiresType(node)) {
         report(node, "Declare an explicit return type.");
       }
+
       if (lines(file, node) > maxFunctionLines) {
-        report(
-          node,
-          `Split this function into focused helpers (maximum ${maxFunctionLines} lines).`,
-        );
+        const subject = "function into focused helpers";
+
+        report(node, sizeMessage(subject, maxFunctionLines));
       }
     }
 
-    if (
-      ts.isConditionalExpression(node) &&
-      ts.isConditionalExpression(node.parent)
-    ) {
-      report(node, "Split nested conditional expressions into named steps.");
+    const message = expressionIssue(file, node);
+
+    if (message) {
+      report(node, message);
     }
 
     const next = callable ? 0 : depth + nesting(node);
@@ -98,10 +104,7 @@ export function structureIssues(file: ts.SourceFile): FormattingIssueType[] {
   }
 
   if (lines(file, file) > maxFileLines) {
-    report(
-      file,
-      `Split this file by responsibility (maximum ${maxFileLines} lines).`,
-    );
+    report(file, sizeMessage("file by responsibility", maxFileLines));
   }
 
   visit(file, 0);

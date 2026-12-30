@@ -6,7 +6,10 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { loadConfig, setup, usesAlias } from "./setup.mts";
-import { sourceOptions } from "./utils/command-line.utils.mts";
+import {
+  resolveExecutable,
+  sourceOptions,
+} from "./utils/command-line.utils.mts";
 import { isScript } from "./utils/files.utils.mts";
 
 const resolveModule = createRequire(import.meta.url).resolve;
@@ -20,6 +23,7 @@ function run(file: string, options: string[]): void {
   if (result.error) {
     throw result.error;
   }
+
   if (result.status !== 0) {
     process.exit(result.status ?? 1);
   }
@@ -49,6 +53,7 @@ async function configure(): Promise<void> {
       "Setup only. Run cs migrate --format to apply source fixes, then cs check to review remaining issues.",
     );
   }
+
   if (command === "migrate" && args.includes("--format")) {
     if (args.includes("--dry-run")) {
       console.log("Would run cs format after updating setup.");
@@ -66,6 +71,7 @@ async function main(): Promise<void> {
 
     return;
   }
+
   if (["init", "doctor", "migrate"].includes(command)) {
     await configure();
 
@@ -74,19 +80,19 @@ async function main(): Promise<void> {
 
   if (command === "hooks") {
     if (existsSync(".git")) {
-      run(join(dirname(resolveModule("husky")), "bin.js"), []);
+      const directory = dirname(resolveModule("husky"));
+      const husky = join(directory, "bin.js");
+
+      run(husky, []);
     }
 
     return;
   }
+
   if (command === "pre-commit") {
-    run(
-      join(
-        dirname(resolveModule("lint-staged/package.json")),
-        "bin/lint-staged.js",
-      ),
-      ["--max-arg-length", "4000"],
-    );
+    const lintStaged = resolveExecutable("lint-staged", "lint-staged.js");
+
+    run(lintStaged, ["--max-arg-length", "4000"]);
 
     return;
   }
@@ -112,6 +118,7 @@ async function runProject(): Promise<void> {
   if (!staged && !["check", "format", "lint", "css"].includes(command)) {
     throw new Error("Unknown command. Run cs --help.");
   }
+
   if (
     !staged &&
     args.some(
@@ -160,6 +167,7 @@ function checkProject(files: string[], staged: boolean): void {
     if (!staged || selected.length) {
       run(source, [...options, ...selected]);
     }
+
     if (write) {
       stylelint(files, staged, true);
     }
@@ -172,6 +180,7 @@ function checkProject(files: string[], staged: boolean): void {
       ...files,
     ]);
   }
+
   if (command !== "format") {
     const fix = command === "lint" && args.includes("--fix");
 
@@ -187,6 +196,7 @@ function checkProject(files: string[], staged: boolean): void {
       run(source, ["--lint-only"]);
     }
   }
+
   if (command === "check" && existsSync("tsconfig.json")) {
     const project = createRequire(`${process.cwd()}/package.json`);
 
@@ -202,13 +212,10 @@ function stylelint(files: string[], staged: boolean, fix: boolean): void {
     : allCss;
 
   if (css.length) {
-    run(
-      resolveModule("stylelint/package.json").replace(
-        /package\.json$/,
-        "bin/stylelint.mjs",
-      ),
-      [...css, ...(fix ? ["--fix"] : [])],
-    );
+    const executable = resolveExecutable("stylelint", "stylelint.mjs");
+    const options = fix ? ["--fix"] : [];
+
+    run(executable, [...css, ...options]);
   }
 }
 

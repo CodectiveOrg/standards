@@ -14,6 +14,8 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 
+import { verifyPreferences } from "./preference-cases.mjs";
+
 test("the archive supports new projects, repeated setup, hooks and custom rules", async (context) => {
   const cwd = mkdtempSync(join(tmpdir(), "standards install "));
   context.after(() => rmSync(cwd, { recursive: true, force: true }));
@@ -94,7 +96,15 @@ test("the archive supports new projects, repeated setup, hooks and custom rules"
     readFileSync(component, "utf8"),
     "export const dates = [1, 2];\n",
   );
-  success(isolated("check", "calendar.utils.ts", "calendar.module.css"));
+  const checked = isolated(
+    "check",
+    "calendar.utils.ts",
+    "calendar.module.css",
+    "--json",
+  );
+  success(checked);
+  const report = JSON.parse(checked.stdout);
+  assert.equal(report.version, pkg.version);
   assert.ok(!existsSync(join(standalone, "package.json")));
   assert.ok(!existsSync(join(standalone, "node_modules")));
   success(cli("doctor"));
@@ -107,6 +117,12 @@ test("the archive supports new projects, repeated setup, hooks and custom rules"
     ".husky/_",
   );
   mkdirSync(file("src"));
+  const guide =
+    "node_modules/@codective/standards/docs/preference-enforcement.md";
+  assert.ok(readFileSync(file("AGENTS.md"), "utf8").includes(guide));
+  assert.ok(existsSync(file(guide)));
+  verifyPreferences(cli, file, success);
+
   const utility = file("src/count.mts");
   const original = "export function count(){const total=1;return total;}";
   writeFileSync(utility, original);

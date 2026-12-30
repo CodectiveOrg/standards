@@ -1,9 +1,15 @@
 ---
 name: codective-standards
-description: Apply Codective Standards to a single file, component, feature or folder without installing anything in the project. Set up, upgrade or troubleshoot @codective/standards in a JavaScript or TypeScript project, or maintain Codective's shared Biome, Stylelint, import and formatting conventions. Use when asked to apply Codective's standards, migrate existing checks or change a shared preference.
+description: Apply Codective Standards to a single file, component, feature or folder without installing anything in the project. Set up, upgrade or troubleshoot @codective/standards in a JavaScript or TypeScript project, or maintain Codective's shared Biome, Stylelint, import and formatting conventions. Use when asked to apply Codective's standards, migrate existing checks or when the user expresses a coding preference, including informal feedback and examples.
 ---
 
 Inspect project instructions, package.json, the lockfile, existing hooks, configuration and working tree. Preserve project-specific settings and unrelated edits.
+
+## Shared coding preferences
+
+- In the standards repository, treat recurring coding preferences as package changes. In a consumer, follow the user's scope and standing instructions. Keep local exceptions local.
+- Follow `docs/preference-enforcement.md` in the standards source checkout. Implement safe formatting or a failing check, update examples and verify both valid and invalid cases through the installed archive. Never patch node_modules.
+- Report automatic fixes, diagnostics, manual review and consumer rollout separately. If the source checkout is unavailable, state what remains unimplemented.
 
 ## Scoped adoption
 
