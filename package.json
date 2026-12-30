@@ -1,6 +1,6 @@
 {
   "name": "@codective/standards",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "Shared TypeScript, React and CSS conventions with setup and migration commands.",
   "license": "MIT",
   "type": "module",
