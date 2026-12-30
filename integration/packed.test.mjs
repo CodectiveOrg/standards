@@ -78,6 +78,25 @@ test("the archive supports new projects, repeated setup, hooks and custom rules"
       ),
     ),
   );
+  const standalone = mkdtempSync(join(tmpdir(), "standards standalone "));
+  context.after(() => rmSync(standalone, { recursive: true, force: true }));
+  const isolated = (...args) =>
+    spawnSync(process.execPath, [installed, ...args], {
+      cwd: standalone,
+      encoding: "utf8",
+    });
+  assert.match(isolated("conventions").stdout, /Page and component structure/);
+  const component = join(standalone, "calendar.utils.ts");
+  writeFileSync(component, "export const dates=[1,2]");
+  writeFileSync(join(standalone, "calendar.module.css"), ".day{display:block}");
+  success(isolated("format", "calendar.utils.ts", "calendar.module.css"));
+  assert.equal(
+    readFileSync(component, "utf8"),
+    "export const dates = [1, 2];\n",
+  );
+  success(isolated("check", "calendar.utils.ts", "calendar.module.css"));
+  assert.ok(!existsSync(join(standalone, "package.json")));
+  assert.ok(!existsSync(join(standalone, "node_modules")));
   success(cli("doctor"));
   success(cli("check"));
   const manifest = readFileSync(file("package.json"), "utf8");

@@ -25,7 +25,7 @@ function run(file: string, options: string[]): void {
 async function main(): Promise<void> {
   if (!command || ["--help", "help", "-h"].includes(command)) {
     console.log(
-      "cs init [--preset=base|react|nextjs] [--no-hooks] [--no-install] [--dry-run]\ncs migrate [--dry-run]\ncs doctor\ncs format [--check]\ncs lint [--fix]\ncs css [--fix]\ncs check",
+      "cs init [--preset=base|react|nextjs] [--no-hooks] [--no-install] [--dry-run]\ncs migrate [--dry-run]\ncs doctor\ncs format [--check]\ncs lint [--fix]\ncs css [--fix]\ncs check\nStandalone (no setup):\ncs check <path...> [--json]\ncs format <path...> [--dry-run | --check] [--json]\ncs conventions",
     );
     return;
   }
@@ -64,6 +64,15 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (
+    command === "conventions" ||
+    (["check", "format"].includes(command) &&
+      args.some((arg) => !arg.startsWith("-")))
+  ) {
+    const { runScoped } = await import("./scoped.mts");
+    await runScoped(command, args);
+    return;
+  }
   const staged = command === "staged";
   if (!staged && !["check", "format", "lint", "css"].includes(command)) {
     throw new Error("Unknown command. Run cs --help.");

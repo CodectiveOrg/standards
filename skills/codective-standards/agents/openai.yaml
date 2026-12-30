@@ -1,4 +1,4 @@
 interface:
   display_name: "Codective Standards"
-  short_description: "Set up and maintain Codective's standards"
-  default_prompt: "Use $codective-standards to check this project's standards setup."
+  short_description: "Apply Codective Standards to a component or project"
+  default_prompt: "Use $codective-standards to apply the conventions to the selected component and its private children only. Preserve its public API and leave project setup untouched."

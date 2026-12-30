@@ -24,7 +24,7 @@ const scripts = {
   check: "cs check",
 };
 
-function detectPreset(
+export function detectPreset(
   dependencies: Record<string, string>,
 ): ConfigType["preset"] {
   if (dependencies.next) {

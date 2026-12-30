@@ -221,12 +221,24 @@ These conventions apply to every code change in the repository.
   set the shared values once in `transition`, then list the properties in a
   following `transition-property` declaration.
 
+## Scoped adoption
+
+- Limit changes to the requested files and privately owned descendants.
+- Keep shared dependencies, consumers, project settings and tooling untouched.
+- Preserve existing public import paths, exports, props and behavior.
+- Keep compatibility entry points where external references require them.
+- Document exceptions that would require changes outside the scope.
+- Preview changes with `npx @codective/standards format <paths> --dry-run`.
+- Apply automatic fixes with `npx @codective/standards format <paths>`.
+- Validate with `npx @codective/standards check <paths>` and relevant tests.
+- Compare the final changes with the original working tree, including untracked files.
+
 ## Validation and review
 
-- Run `npx cs format` to apply automatic fixes.
-- Run `npx cs check` before completing changes.
+- For project-wide adoption, run `npx cs format` to apply automatic fixes.
+- For project-wide adoption, run `npx cs check` before completing changes.
 - Build the project when changes could affect production.
 - Check every changed hunk for naming, readability and logical grouping.
 - Group commits by task unless the user asks for a single commit.
-- Apply general review feedback consistently across the repository.
+- Apply general review feedback consistently within the authorized scope.
 - Keep project-specific rules in the project's own instructions.

@@ -6,6 +6,27 @@
 
 Share Biome, Stylelint, TypeScript presets, formatting rules, Git hooks and agent guidance across npm projects. Use Node.js 24 or newer. Run commands from the target project's root unless a section says otherwise.
 
+## Apply standards to one component without setup
+
+Ask an agent with the [Codective Standards skill](skills/codective-standards/SKILL.md) to "Apply Codective Standards to Calendar and its private children only. Preserve its public API." The agent reviews ownership, structure, names and compatibility. It can read shared code and must keep changes inside the agreed scope.
+
+For automated checks and formatting, run these from the target project's root. npm can download the package into its cache. No project installation or initialization is needed.
+
+```sh
+npx @codective/standards conventions
+npx @codective/standards format src/components/calendar --dry-run
+npx @codective/standards format src/components/calendar
+npx @codective/standards check src/components/calendar
+```
+
+- Supply one or more literal file or directory paths. Directories include all supported descendants. The CLI does not follow imports. List individual files when ownership is mixed.
+- Select JavaScript, JSX, TypeScript, TSX and CSS sources. Hidden paths, common configuration files, dependencies and build outputs are excluded. The project root, paths outside it, symbolic links, hard links and empty selections are rejected.
+- The CLI selects Next.js, React or base from the root package dependencies. It runs bundled rules on temporary copies, independently of local formatter settings. Parent import rewrites require a detected `@/*` mapping to `src/*`.
+- Use `format --dry-run <paths>` to see before and after text. Use `format --check <paths>` to verify formatting without writing. Formatting includes import organization, custom source rules and CSS fixes. Failed tools prevent write-back.
+- Use `check <paths>` for formatting, lint, filename and component folder checks. With a root tsconfig.json it checks selected TypeScript sources in project context. Configuration or global type errors may also be reported. The CLI leaves renames, API compatibility, behavioral tests and architectural decisions to the developer or agent.
+- Add `--json` to scoped check or format for selected files, changed paths, preview text, issues and type check status. A nonzero exit indicates violations or failure. Preview text contains source code.
+- Pin a published version with `npx @codective/standards@<version> check <paths>` for reproducible results. Pathless check and format retain their project-wide setup requirements.
+
 ## Install from npm
 
 Run these commands from the project root.
